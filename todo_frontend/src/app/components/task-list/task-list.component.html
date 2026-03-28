@@ -1,0 +1,132 @@
+<div class="container">
+  <header class="header">
+    <h1>Mis Tareas</h1>
+    <p class="subtitle">{{ tasks.length }} tarea{{ tasks.length !== 1 ? 's' : '' }} en total</p>
+  </header>
+
+  <!-- Error banner -->
+  <div class="error-banner" *ngIf="errorMessage">
+    <span>{{ errorMessage }}</span>
+    <button class="error-close" (click)="errorMessage = ''">✕</button>
+  </div>
+
+  <!-- Create form -->
+  <form class="create-form" [formGroup]="createForm" (ngSubmit)="onCreateTask()">
+    <div class="form-row">
+      <div class="input-group">
+        <input
+          type="text"
+          formControlName="title"
+          placeholder="¿Qué necesitas hacer?"
+          class="input-title"
+        />
+        <div class="validation-error"
+             *ngIf="createForm.get('title')?.invalid && createForm.get('title')?.touched">
+          El título es requerido (máx. 200 caracteres).
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="createForm.invalid">
+        Agregar
+      </button>
+    </div>
+    <textarea
+      formControlName="description"
+      placeholder="Descripción (opcional)"
+      class="input-description"
+      rows="2"
+    ></textarea>
+  </form>
+
+  <!-- Loading -->
+  <div class="loading" *ngIf="isLoading">Cargando tareas...</div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!isLoading && tasks.length === 0">
+    <p>No hay tareas aún. ¡Crea la primera!</p>
+  </div>
+
+  <!-- Pending tasks -->
+  <section *ngIf="pendingTasks.length > 0">
+    <h2 class="section-title">Pendientes ({{ pendingTasks.length }})</h2>
+    <div class="task-list">
+      <div class="task-card" *ngFor="let task of pendingTasks">
+        <div class="task-left">
+          <button class="checkbox" (click)="toggleCompleted(task)">
+            <span class="checkbox-inner"></span>
+          </button>
+          <div class="task-content">
+            <span class="task-title">{{ task.title }}</span>
+            <span class="task-description" *ngIf="task.description">{{ task.description }}</span>
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="btn btn-small btn-edit" (click)="openEdit(task)">Editar</button>
+          <button class="btn btn-small btn-delete" (click)="deleteTask(task)">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Completed tasks -->
+  <section *ngIf="completedTasks.length > 0">
+    <h2 class="section-title">Completadas ({{ completedTasks.length }})</h2>
+    <div class="task-list">
+      <div class="task-card task-completed" *ngFor="let task of completedTasks">
+        <div class="task-left">
+          <button class="checkbox checked" (click)="toggleCompleted(task)">
+            <span class="checkbox-inner">✓</span>
+          </button>
+          <div class="task-content">
+            <span class="task-title completed-text">{{ task.title }}</span>
+            <span class="task-description" *ngIf="task.description">{{ task.description }}</span>
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="btn btn-small btn-edit" (click)="openEdit(task)">Editar</button>
+          <button class="btn btn-small btn-delete" (click)="deleteTask(task)">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Edit modal -->
+<div class="modal-overlay" *ngIf="editingTask" (click)="cancelEdit()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2 class="modal-title">Editar tarea</h2>
+    <form [formGroup]="editForm" (ngSubmit)="onSaveEdit()">
+      <div class="form-group">
+        <label for="edit-title">Título</label>
+        <input
+          id="edit-title"
+          type="text"
+          formControlName="title"
+          class="input-title"
+        />
+        <div class="validation-error"
+             *ngIf="editForm.get('title')?.invalid && editForm.get('title')?.touched">
+          El título es requerido.
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="edit-description">Descripción</label>
+        <textarea
+          id="edit-description"
+          formControlName="description"
+          class="input-description"
+          rows="3"
+        ></textarea>
+      </div>
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" formControlName="completed" />
+          <span>Completada</span>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
